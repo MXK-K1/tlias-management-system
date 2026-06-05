@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tlias.mapper.StudentMapper">
+    <update id="updateById">
+        update student
+        <set>
+            <if test="name != null and name != '' ">
+                name = #{name},
+            </if>
+            <if test="no != null and no != '' ">
+                no = #{no},
+            </if>
+            <if test="gender != null">
+                gender = #{gender},
+            </if>
+            <if test="phone != null and phone != '' ">
+                phone = #{phone},
+            </if>
+            <if test="idCard != null and idCard != '' ">
+                id_card = #{idCard},
+            </if>
+            <if test="isCollege != null">
+                is_college = #{isCollege},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            <if test="degree != null">
+                degree = #{degree},
+            </if>
+            <if test="graduationDate != null">
+                graduation_date = #{graduationDate},
+            </if>
+            <if test="clazzId != null">
+                clazz_id = #{clazzId},
+            </if>
+            <if test="violationCount != null">
+                violation_count = #{violationCount},
+            </if>
+            <if test="violationScore != null">
+                violation_score = #{violationScore},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="deleteByIds">
+        delete from student where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="list" resultType="com.example.pojo.Student">
+        select s.*,c.name clazzName
+
+        from student s left join clazz c on s.clazz_id = c.id
+        <where>
+            <if test="name != null and name != '' ">
+                s.name like concat('%',#{name},'%')
+            </if>
+            <if test="degree != null">
+                and s.degree = #{degree}
+            </if>
+            <if test="clazzId != null">
+                and s.clazz_id = #{clazzId}
+            </if>
+        </where>
+        order by s.update_time desc
+    </select>
+    <select id="countStudentClazzData" resultType="java.util.Map">
+<!--方式一：聚合查询统计各班级人数-->
+<!--        select c.name as clazz_name,count(*) as num from student s left join clazz c on s.clazz_id = c.id group by c.id-->
+<!--方式二：聚合查询统计各班级人数，并且人数为0的班级也需要统计返回-->
+        select c.name clazz_name , count(s.id) num from clazz c left join student s on s.clazz_id = c.id group by c.name order by count(s.id) desc
+    </select>
+    <select id="countStudentDegreeData" resultType="java.util.Map">
+        select
+<!-- '最高学历, 1:初中, 2:高中, 3:大专, 4:本科, 5:硕士, 6:博士'-->
+            (case
+            when degree = 1 then '初中'
+            when degree = 2 then '高中'
+            when degree = 3 then '大专'
+            when degree = 4 then '本科'
+            when degree = 5 then '硕士'
+            when degree = 6 then '博士'
+            else '其他' end) name ,
+            count(degree) value
+        from student group by degree
+    </select>
+</mapper>

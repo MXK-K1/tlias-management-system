@@ -1,0 +1,28 @@
+# --- Java ---
+*.class
+*.jar
+*.war
+*.log
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- IDE ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/dist/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# --- Environment ---
+.env
+.env.local
